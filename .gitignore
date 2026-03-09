@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pyo
+dist/
+build/
+*.egg-info/
+.eggs/
+.pypirc
+.idea/
+.DS_Store
+*.whl
+testAnkr.py
