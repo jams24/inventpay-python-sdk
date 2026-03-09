@@ -188,6 +188,32 @@ sdk.update_product("product-id", UpdateProductRequest(price=24.99, stock=50))
 sdk.delete_product("product-id")
 ```
 
+## Key Pool (Unique Keys Per Customer)
+
+Upload unique keys/codes to a product. Each customer gets one unique key on purchase (FIFO).
+
+```python
+# Upload keys to a product's pool
+result = sdk.add_product_keys("product-id", [
+    "LICENSE-AAAA-0001",
+    "LICENSE-AAAA-0002",
+    "LICENSE-AAAA-0003",
+], label="January Batch")
+print(f"Added {result['data']['added']} keys")
+
+# Check pool stats
+stats = sdk.get_key_pool_stats("product-id")
+print(f"{stats['data']['available']} keys available")
+
+# List keys (with optional status filter)
+keys = sdk.list_product_keys("product-id", status="AVAILABLE", limit=20)
+
+# Remove all available (unassigned) keys
+sdk.remove_available_keys("product-id")
+```
+
+> When a customer purchases the product, one key is automatically assigned and delivered alongside the product's digital content.
+
 ## Webhook Handling
 
 ### Configure Webhooks
@@ -274,6 +300,10 @@ except PaymentSDKError as e:
 | `list_products()` | List all products |
 | `update_product()` | Update a product |
 | `delete_product()` | Delete (deactivate) a product |
+| `add_product_keys()` | Upload keys to product pool |
+| `list_product_keys()` | List keys in pool |
+| `get_key_pool_stats()` | Get pool stats |
+| `remove_available_keys()` | Remove available keys |
 | `list_orders()` | List store orders |
 | `get_order()` | Get order details |
 | `update_order_status()` | Update order status |

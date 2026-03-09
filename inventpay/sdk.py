@@ -37,7 +37,7 @@ class PaymentSDK:
         self.session.headers.update({
             'Content-Type': 'application/json',
             'X-API-Key': self.api_key,
-            'User-Agent': 'InventPay-Python-SDK/1.1.0'
+            'User-Agent': 'InventPay-Python-SDK/1.2.0'
         })
 
     def _request(self, method: str, endpoint: str, data: Optional[Dict] = None,
@@ -350,6 +350,70 @@ class PaymentSDK:
         """Delete (deactivate) a product."""
         return self._request('DELETE', f'/v1/store/manage/products/{product_id}')
 
+    # ==================== KEY POOL METHODS ====================
+
+    def add_product_keys(self, product_id: str, keys: List[str],
+                         label: Optional[str] = None) -> Dict[str, Any]:
+        """
+        Add unique keys/codes to a product's key pool.
+        Each customer gets one unique key on purchase (FIFO).
+
+        Args:
+            product_id: Product ID
+            keys: List of unique key strings (max 10,000)
+            label: Optional batch label
+
+        Returns:
+            Dict with 'added' and 'duplicates' counts
+        """
+        data = {'keys': keys}
+        if label:
+            data['label'] = label
+        return self._request('POST', f'/v1/store/manage/products/{product_id}/keys', data)
+
+    def list_product_keys(self, product_id: str, page: int = 1,
+                          limit: int = 50, status: Optional[str] = None) -> Dict[str, Any]:
+        """
+        List keys in a product's key pool.
+
+        Args:
+            product_id: Product ID
+            page: Page number
+            limit: Items per page (1-100)
+            status: Filter by status (AVAILABLE, ASSIGNED, REVOKED)
+
+        Returns:
+            Dict with 'keys' array and 'pagination'
+        """
+        params = f'?page={page}&limit={limit}'
+        if status:
+            params += f'&status={status}'
+        return self._request('GET', f'/v1/store/manage/products/{product_id}/keys{params}')
+
+    def get_key_pool_stats(self, product_id: str) -> Dict[str, Any]:
+        """
+        Get key pool statistics for a product.
+
+        Args:
+            product_id: Product ID
+
+        Returns:
+            Dict with available, assigned, revoked, total counts
+        """
+        return self._request('GET', f'/v1/store/manage/products/{product_id}/keys/stats')
+
+    def remove_available_keys(self, product_id: str) -> Dict[str, Any]:
+        """
+        Remove all available (unassigned) keys from a product's pool.
+
+        Args:
+            product_id: Product ID
+
+        Returns:
+            Dict with 'removed' count
+        """
+        return self._request('DELETE', f'/v1/store/manage/products/{product_id}/keys')
+
     def list_orders(self, page: int = 1, limit: int = 20,
                     status: Optional[str] = None) -> OrderListResponse:
         """List orders for your store."""
@@ -479,7 +543,7 @@ class PaymentSDK:
     @staticmethod
     def get_version() -> str:
         """Get SDK version."""
-        return "1.1.0"
+        return "1.2.0"
 
     @staticmethod
     def verify_webhook_signature(payload: Union[str, dict], signature: str, secret: str) -> bool:

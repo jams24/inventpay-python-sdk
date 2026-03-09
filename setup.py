@@ -11,7 +11,7 @@ with open("requirements.txt", "r", encoding="utf-8") as fh:
 
 setup(
     name="inventpay",
-    version="1.1.0",
+    version="1.2.0",
     author="InventPay",
     author_email="support@inventpay.io",
     description="Official Python SDK for InventPay - Accept crypto payments with ease",
