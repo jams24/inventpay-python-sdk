@@ -103,6 +103,8 @@ class CreateProductRequest:
     images: Optional[List[str]] = None
     stock: Optional[int] = None
     digital_content: Optional[Dict[str, Any]] = None
+    content_type: Optional[str] = None  # "GENERAL" or "SKILL"
+    skill_content: Optional[str] = None  # Raw SKILL.md content
 
 @dataclass
 class UpdateProductRequest:
@@ -114,6 +116,8 @@ class UpdateProductRequest:
     stock: Optional[int] = None
     is_active: Optional[bool] = None
     digital_content: Optional[Dict[str, Any]] = None
+    content_type: Optional[str] = None  # "GENERAL" or "SKILL"
+    skill_content: Optional[str] = None  # Raw SKILL.md content
 
 @dataclass
 class StoreResponse:

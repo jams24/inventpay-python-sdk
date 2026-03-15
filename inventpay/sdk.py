@@ -311,6 +311,10 @@ class PaymentSDK:
             data['stock'] = product_data.stock
         if product_data.digital_content:
             data['digitalContent'] = product_data.digital_content
+        if product_data.content_type:
+            data['contentType'] = product_data.content_type
+        if product_data.skill_content:
+            data['skillContent'] = product_data.skill_content
         response_data = self._request('POST', '/v1/store/manage/products', data)
         return ProductResponse(success=True, data=response_data.get('data', {}))
 
@@ -343,6 +347,10 @@ class PaymentSDK:
             data['isActive'] = product_data.is_active
         if product_data.digital_content is not None:
             data['digitalContent'] = product_data.digital_content
+        if product_data.content_type is not None:
+            data['contentType'] = product_data.content_type
+        if product_data.skill_content is not None:
+            data['skillContent'] = product_data.skill_content
         response_data = self._request('PUT', f'/v1/store/manage/products/{product_id}', data)
         return ProductResponse(success=True, data=response_data.get('data', {}))
 
