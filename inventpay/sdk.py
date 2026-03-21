@@ -201,7 +201,7 @@ class PaymentSDK:
         Get specific currency balance.
 
         Args:
-            currency: Currency code (BTC, ETH, USDT_BEP20, etc.)
+            currency: Currency code (BTC, ETH, LTC, SOL, USDT_ERC20, USDT_BEP20, USDC_SOL, USDC_BEP20)
 
         Returns:
             BalanceResponse with currency balance

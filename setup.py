@@ -11,7 +11,7 @@ with open("requirements.txt", "r", encoding="utf-8") as fh:
 
 setup(
     name="inventpay",
-    version="1.2.0",
+    version="1.2.1",
     author="InventPay",
     author_email="support@inventpay.io",
     description="Official Python SDK for InventPay - Accept crypto payments with ease",
@@ -34,7 +34,7 @@ setup(
     ],
     python_requires=">=3.7",
     install_requires=requirements,
-    keywords="inventpay, cryptocurrency, payments, bitcoin, ethereum, crypto, sdk, digital-products, storefront, withdrawal",
+    keywords="inventpay, cryptocurrency, payments, bitcoin, ethereum, solana, usdc, crypto, sdk, digital-products, storefront, withdrawal",
     project_urls={
         "Documentation": "https://docs.inventpay.io",
     },

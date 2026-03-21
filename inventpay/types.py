@@ -11,6 +11,15 @@ class SDKConfig:
 
 @dataclass
 class PaymentRequest:
+    """
+    Request to create a fixed-currency payment.
+
+    Supported currencies:
+        BTC, ETH, LTC, SOL, USDT_ERC20, USDT_BEP20, USDC_SOL, USDC_BEP20
+
+    Supported amount currencies:
+        USD, USDT, BTC, ETH, LTC, SOL
+    """
     amount: float
     amount_currency: str = "USD"
     currency: str = "USDT_BEP20"
@@ -30,6 +39,12 @@ class InvoiceRequest:
 
 @dataclass
 class WithdrawalRequest:
+    """
+    Request to create a withdrawal.
+
+    Supported currencies:
+        BTC, ETH, LTC, SOL, USDT_ERC20, USDT_BEP20, USDC_SOL, USDC_BEP20
+    """
     amount: float
     currency: str
     destination_address: str
