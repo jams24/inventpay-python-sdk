@@ -5,6 +5,10 @@ from .exceptions import PaymentSDKError, AuthenticationError, ValidationError, R
 from .webhook import verify_webhook_signature, parse_webhook_event, get_supported_webhook_events
 from .types import (
     SDKConfig,
+    CurrencyInfo,
+    SupportedCurrenciesResponse,
+    CURRENCIES,
+    AMOUNT_CURRENCIES,
     PaymentRequest,
     InvoiceRequest,
     WithdrawalRequest,
@@ -33,6 +37,12 @@ __email__ = "support@inventpay.io"
 __all__ = [
     # Main SDK class
     "PaymentSDK",
+
+    # Currencies
+    "CurrencyInfo",
+    "SupportedCurrenciesResponse",
+    "CURRENCIES",
+    "AMOUNT_CURRENCIES",
 
     # Exceptions
     "PaymentSDKError",

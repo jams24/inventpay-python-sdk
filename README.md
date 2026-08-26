@@ -40,6 +40,38 @@ result = sdk.test_connection()
 print(result["message"])  # "API connection successful"
 ```
 
+## Supported Currencies
+
+`BTC`, `LTC`, `ETH`, `XMR`, `SOL`, `USDT_ERC20`, `USDT_BEP20`, `USDC_SOL`, `USDC_BEP20`
+
+**Monero is conditional.** Unlike the others it cannot be derived from the
+master seed — it needs a Monero wallet on the API side — so it is only offered
+on deployments that have one configured. Ask the API rather than hardcoding a
+list, or you may present a currency it will reject:
+
+```python
+res = sdk.get_supported_currencies()
+
+for c in res.currencies:
+    print(f"{c.code}: {c.name} on {c.network}")
+    print(f"  render to {c.display_decimals} dp (chain has {c.decimals})")
+    print(f"  settles after {c.min_confirmations} confirmations")
+
+accepts_monero = any(c.code == "XMR" for c in res.currencies)
+```
+
+This endpoint is public — no API key required.
+
+### Notes on XMR
+
+- **12 decimals on-chain** (piconero). Render 6; keep full precision in storage.
+- **10 confirmations, always.** That is Monero's consensus unlock, not a risk
+  policy — the funds are literally unspendable until then, so expect roughly 20
+  minutes before settlement.
+- **No block explorer.** Monero's stealth addresses mean no third party can
+  look up a payment by address. Verification uses the transaction key the API
+  records for each withdrawal.
+
 ## Accepting Payments
 
 ### Option 1: Fixed Currency Payment

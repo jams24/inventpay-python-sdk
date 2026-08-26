@@ -1,6 +1,27 @@
 from typing import Dict, List, Optional, Any, Union
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
+
+# Settlement currencies the API can receive.
+#
+# XMR is only available when the API deployment has a Monero wallet configured
+# — unlike the others it cannot be derived from the master seed alone. Use
+# PaymentSDK.get_supported_currencies() to learn what a deployment actually
+# accepts rather than assuming this whole list.
+CURRENCIES = (
+    "BTC",
+    "LTC",
+    "ETH",
+    "XMR",
+    "USDT_ERC20",
+    "USDT_BEP20",
+    "SOL",
+    "USDC_SOL",
+    "USDC_BEP20",
+)
+
+# Currencies an amount can be denominated in before conversion.
+AMOUNT_CURRENCIES = ("USD", "USDT", "BTC", "LTC", "ETH", "SOL", "XMR")
 
 @dataclass
 class SDKConfig:
@@ -15,10 +36,13 @@ class PaymentRequest:
     Request to create a fixed-currency payment.
 
     Supported currencies:
-        BTC, ETH, LTC, SOL, USDT_ERC20, USDT_BEP20, USDC_SOL, USDC_BEP20
+        BTC, ETH, LTC, XMR, SOL, USDT_ERC20, USDT_BEP20, USDC_SOL, USDC_BEP20
+
+        XMR requires the API deployment to have a Monero wallet configured;
+        call get_supported_currencies() to check.
 
     Supported amount currencies:
-        USD, USDT, BTC, ETH, LTC, SOL
+        USD, USDT, BTC, ETH, LTC, SOL, XMR
     """
     amount: float
     amount_currency: str = "USD"
@@ -43,12 +67,39 @@ class WithdrawalRequest:
     Request to create a withdrawal.
 
     Supported currencies:
-        BTC, ETH, LTC, SOL, USDT_ERC20, USDT_BEP20, USDC_SOL, USDC_BEP20
+        BTC, ETH, LTC, XMR, SOL, USDT_ERC20, USDT_BEP20, USDC_SOL, USDC_BEP20
+
+    For XMR the destination may be a standard, sub- or integrated address. A
+    wrong-network or malformed Monero address is unrecoverable once sent and
+    there is no explorer to catch it afterwards, so the API validates it
+    against the wallet before moving anything.
     """
     amount: float
     currency: str
     destination_address: str
     description: Optional[str] = None
+
+@dataclass
+class CurrencyInfo:
+    """Display metadata for one currency, from get_supported_currencies()."""
+    code: str
+    name: str
+    symbol: str
+    network: str
+    #: The chain's native precision (XMR is 12 — piconero).
+    decimals: int
+    #: What a UI should actually render.
+    display_decimals: int
+    #: Confirmations before settlement. For XMR this is a consensus rule.
+    min_confirmations: int
+    is_stablecoin: bool
+
+
+@dataclass
+class SupportedCurrenciesResponse:
+    success: bool
+    currencies: List[CurrencyInfo] = field(default_factory=list)
+
 
 @dataclass
 class WebhookConfig:

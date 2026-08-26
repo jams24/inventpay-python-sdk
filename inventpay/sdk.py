@@ -12,6 +12,7 @@ from .types import (
     CreateStoreRequest, UpdateStoreRequest, CreateProductRequest,
     UpdateProductRequest, StoreResponse, ProductResponse,
     ProductListResponse, OrderResponse, OrderListResponse,
+    CurrencyInfo, SupportedCurrenciesResponse,
 )
 from .webhook import verify_webhook_signature, parse_webhook_event
 
@@ -201,13 +202,49 @@ class PaymentSDK:
         Get specific currency balance.
 
         Args:
-            currency: Currency code (BTC, ETH, LTC, SOL, USDT_ERC20, USDT_BEP20, USDC_SOL, USDC_BEP20)
+            currency: Currency code (BTC, ETH, LTC, XMR, SOL, USDT_ERC20, USDT_BEP20, USDC_SOL, USDC_BEP20)
 
         Returns:
             BalanceResponse with currency balance
         """
         response_data = self._request('GET', f'/v1/merchant/balance/{currency}')
         return BalanceResponse(success=True, data=response_data.get('data', {}))
+
+    # ==================== CURRENCY METHODS ====================
+
+    def get_supported_currencies(self) -> SupportedCurrenciesResponse:
+        """
+        Get the currencies this API deployment actually accepts.
+
+        Prefer this over hardcoding a list: XMR is only offered when the
+        deployment has a Monero wallet configured, so a fixed client-side list
+        can present a currency the API will then reject.
+
+        Public endpoint — no API key required.
+
+        Returns:
+            SupportedCurrenciesResponse with a CurrencyInfo per currency
+        """
+        response_data = self._request('GET', '/v1/currencies', requires_auth=False)
+
+        currencies = [
+            CurrencyInfo(
+                code=c.get('code'),
+                name=c.get('name'),
+                symbol=c.get('symbol'),
+                network=c.get('network'),
+                decimals=c.get('decimals'),
+                display_decimals=c.get('displayDecimals'),
+                min_confirmations=c.get('minConfirmations'),
+                is_stablecoin=c.get('isStablecoin', False),
+            )
+            for c in response_data.get('currencies', [])
+        ]
+
+        return SupportedCurrenciesResponse(
+            success=response_data.get('success', True),
+            currencies=currencies,
+        )
 
     # ==================== WITHDRAWAL METHODS ====================
 
